@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPackage(data) {
+      return data.keys().hasAll(['trackingCode', 'description', 'status', 'location', 'recipientPhone', 'userId', 'createdAt', 'updatedAt'])
+        && data.trackingCode is string && data.trackingCode.size() <= 50
+        && data.description is string && data.description.size() <= 200
+        && data.status is string && data.status.size() <= 1000
+        && data.location is string && data.location.size() <= 1000
+        && data.recipientPhone is string && data.recipientPhone.size() <= 50
+        && data.userId == request.auth.uid
+        && (data.get('history', []) is list)
+        && (data.get('lastUpdate', '') is string);
+    }
+
+    match /packages/{packageId} {
+      allow get: if isSignedIn() && isOwner(existing().userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() 
+        && isValidId(packageId)
+        && isValidPackage(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isOwner(existing().userId)
+        && isValidPackage(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'location', 'updatedAt', 'description', 'recipientPhone', 'history', 'lastUpdate'])
+        );
+
+      allow delete: if isSignedIn() && isOwner(existing().userId);
+    }
+  }
+}

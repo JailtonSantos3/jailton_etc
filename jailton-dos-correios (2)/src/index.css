@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-orange: #f97316;
+  --color-brand-orange-dark: #ea580c;
+  --color-brand-orange-soft: #fff7ed;
+  --color-brand-black: #0f172a;
+  --color-brand-black-deep: #020617;
+  --color-brand-black-soft: #1e293b;
+  --color-brand-whatsapp: #22c55e;
+}
+
+@utility shadow-soft {
+  shadow-color: rgba(0, 0, 0, 0.4);
+  shadow-offset: 0 10px;
+  shadow-blur: 30px;
+}
