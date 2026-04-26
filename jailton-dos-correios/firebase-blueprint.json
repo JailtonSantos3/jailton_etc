@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "Package": {
+      "title": "Package",
+      "description": "A package to be tracked",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "trackingCode": { "type": "string", "description": "The tracking code from Correios" },
+        "description": { "type": "string", "description": "User friendly name for the package" },
+        "status": { "type": "string", "description": "Current status of the package" },
+        "location": { "type": "string", "description": "Current location of the package" },
+        "lastUpdate": { "type": "string", "format": "date-time" },
+        "recipientPhone": { "type": "string", "description": "WhatsApp number for notifications" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "status": { "type": "string" },
+              "location": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" }
+            }
+          }
+        }
+      },
+      "required": ["trackingCode", "description", "userId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "packages/{packageId}": {
+      "schema": "Package",
+      "description": "Collection of tracked packages"
+    }
+  }
+}

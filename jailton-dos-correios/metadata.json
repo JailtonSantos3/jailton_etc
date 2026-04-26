@@ -1,0 +1,6 @@
+{
+  "name": "Jailton dos Correios",
+  "description": "App para cadastro e rastreamento de encomendas com integração para envio de status via WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
